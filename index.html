@@ -53,6 +53,9 @@ p{margin:6px 0}
  footer{grid-row:3}
 }
 @media(max-width:600px){header{padding:10px 12px}h1{font-size:19px}.seg button{padding:0 9px;font-size:14px}}
+/* web: bez boční lišty */
+aside{display:none!important}#app{grid-template-columns:minmax(0,1fr)!important}
+@media(max-width:900px){#app{grid-template-rows:auto 75vh auto!important}}
 </style>
 </head>
 <body>
