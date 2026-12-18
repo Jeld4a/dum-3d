@@ -322,12 +322,9 @@ car(19.75,3.45,M.car1,cp);car(19.75,5.97,M.car2,cp).rotation.y=Math.PI;
  if(SB){// 2 m strip along the east facade: lawn, gravel drip strip, lawn in front up to the boundary wall
   box(0,-0.5,10.75,0,G0,G0+0.03,M.gravel,SG,false);box(10.75,yE,17.25,0,G0,G0+0.03,M.grass,SG,false);
   box(10.75,-0.02,17.25,0.02,G0,G0+0.06,new THREE.MeshStandardMaterial({color:0x2c2c2c,roughness:0.6,metalness:0.4}),SG,false)}
- // east boundary: masonry wall from the street to the house front line, classic fence behind
- // wall sits inside the boundary line, its outer face flush with the east facade (no step at the house corner)
- box(10.75,yE,23.85,yE+0.25,G0,2.0,M.render,SG);box(10.72,yE,23.85,yE+0.29,2.0,2.06,M.plinth,SG);
- // 2 m setback: short return wall from the boundary to the house corner, so the wall meets the house
- if(SB){box(10.75,yE,11.0,0,G0,2.0,M.render,SG);box(10.72,yE,11.04,0,2.0,2.06,M.plinth,SG)}
- fence(PN,yE,SB?10.75:0,yE);fence(PN,yW,23.85,yW);fence(PN,yE,PN,yW);
+ // east boundary: the same fence as behind the house, from the street along the whole boundary (in line with the facade when built on the boundary)
+ if(SB)fence(PN,yE,23.85,yE);else{fence(PN,yE,0,yE);fence(10.75,yE,23.85,yE)}
+ fence(PN,yW,23.85,yW);fence(PN,yE,PN,yW);
  // south: driveway entrance from the street, no hedge
  fence(23.85,10.95-SB,23.85,yW);[yE+0.1,10.95-SB].forEach(y=>box(23.75,y-0.1,23.95,y+0.1,G0,G0+1.8,M.render,SG));
  tree(-29,Math.min(10.6,yW-1.9),1.1,1);
