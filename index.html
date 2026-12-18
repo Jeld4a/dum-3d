@@ -479,21 +479,40 @@ function pv(g,c,t,th,zin){
  const p=state.pitch*Math.PI/180,pw=1.134,pl=1.722,gap=0.02,run=(pl+gap)*Math.cos(p);
  [[0,6],[1,7]].forEach(([west,n])=>{for(let r=0;r<2;r++)for(let i=0;i<n;i++){
   const yd=0.15+(r+0.5)*run,y=west?D-yd:yd,x=W/2+(i-(n-1)/2)*(pw+gap);
-  const m=new THREE.Mesh(new THREE.BoxGeometry(pw,0.035,pl),M.pv);m.position.set(x,zin(yd)+th+0.07,y);m.rotation.x=west?p:-p;m.castShadow=true;m.receiveShadow=true;g.add(m)}})}
+  const m=new THREE.Mesh(new THREE.BoxGeometry(pw,0.035,pl),M.pv);m.position.set(x,zin(yd)+th+0.13,y);m.rotation.x=west?p:-p;m.castShadow=true;m.receiveShadow=true;g.add(m)}})}
+// real 3D roof tiles: black glazed interlocking tiles (about 30 x 42 cm, battens every 33 cm), one InstancedMesh per roof half.
+// Each tile has a wavy profile with a roll and its lower edge lifted 4.5 cm, so the courses form visible steps with shadows.
+const TILE={w:0.30,L:0.42,a:0.33,lift:0.045};
+const tileGeo=(()=>{const{w,L,lift}=TILE,N=12,P=[],prof=[];
+ for(let i=0;i<=N;i++){const x=w*i/N,r=x>w*0.55?Math.sin(Math.PI*(x-w*0.55)/(w*0.45)):0,d=x<w*0.5?0.004*Math.sin(Math.PI*x/(w*0.5)):0;prof.push([x,0.008+0.024*r-d])}
+ const top=(x,y,z)=>[x,y+lift*(1-z/L),z];
+ for(let i=0;i<N;i++){const[a0,h0]=prof[i],[a1,h1]=prof[i+1];
+  const A=top(a0,h0,0),B=top(a1,h1,0),C=top(a1,h1,L),Dd=top(a0,h0,L);P.push(...A,...B,...C,...A,...C,...Dd);
+  P.push(a0,0,0,a1,0,0,...B,a0,0,0,...B,...A)}   // butt (lower edge) face
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();return g})();
+M.tile=mat(0x26282b,{roughness:0.42,metalness:0.12,side:THREE.DoubleSide});
+function roofTiles(y0,y1,zin,th,len,x0){
+ const p=state.pitch*Math.PI/180,c=Math.cos(p),s=Math.sin(p),Smax=(y1-y0)/c-0.04;
+ const nC=Math.ceil(Smax/TILE.a),nX=Math.ceil(len/TILE.w),im=new THREE.InstancedMesh(tileGeo,M.tile,nC*nX);
+ const ex=new THREE.Vector3(1,0,0),ey=new THREE.Vector3(0,c,-s),ez=new THREE.Vector3(),mt=new THREE.Matrix4(),col=new THREE.Color();let n=0,seed=11;
+ const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let k=0;k<nC;k++){const sk=k*TILE.a,f=Math.min(1,(Smax-sk+0.03)/TILE.L);if(f<=0.05)continue;
+  ez.set(0,s,c).multiplyScalar(f);const y=y0+sk*c,hgt=zin(y0)+th+sk*s;
+  for(let j=0;j<nX;j++){const wx=Math.min(1,(len-j*TILE.w)/TILE.w);mt.makeBasis(ex.clone().multiplyScalar(wx),ey,ez).setPosition(x0+j*TILE.w,hgt,y);
+   im.setMatrixAt(n,mt);const v=0.85+0.3*rnd();col.setRGB(v,v,v);im.setColorAt(n,col);n++}}
+ im.count=n;im.castShadow=true;im.receiveShadow=true;im.instanceMatrix.needsUpdate=true;return im}
 function roof(g){
  const c=Math.cos(state.pitch*Math.PI/180),t=tanP(),ov=0.55,gov=0.35,th=RT/c;
  const zin=y=>EL2+KNEE+(y-IN)*t;
  const half=flip=>{const pts=[[-ov,zin(-ov)],[D/2,zin(D/2)],[D/2,zin(D/2)+th],[-ov,zin(-ov)+th]];
   const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));
-  // side-wall UVs of the extrusion are plan projections: stretch back to the true slope length
-  const pr=state.pitch*Math.PI/180;TEX.roof.repeat.set(1/(8*(pr<Math.PI/4?Math.cos(pr):Math.sin(pr))),1/8);
-  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:W+2*gov,bevelEnabled:false}),M.roofTile);
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:W+2*gov,bevelEnabled:false}),M.roof);
   m.rotation.y=-Math.PI/2;m.position.x=W+gov;m.castShadow=true;m.receiveShadow=true;
-  const w=new THREE.Group();w.add(m);if(flip){w.scale.z=-1;w.position.z=D}g.add(w)};
+  const w=new THREE.Group();w.add(m);w.add(roofTiles(-ov,D/2,zin,th,W+2*gov,-gov));if(flip){w.scale.z=-1;w.position.z=D}g.add(w)};
  half(false);half(true);
  pv(g,c,t,th,zin);
  // ridge cap & fascia
- box(-gov,D/2-0.08,W+gov,D/2+0.08,zin(D/2)+th-0.02,zin(D/2)+th+0.08,M.frame,g);
+ box(-gov,D/2-0.17,W+gov,D/2+0.17,zin(D/2)+th,zin(D/2)+th+0.13,M.tile,g);box(-gov,D/2-0.12,W+gov,D/2+0.12,zin(D/2)+th+0.13,zin(D/2)+th+0.17,M.tile,g);
  // ceiling (podhled) and sloped lining
  const yc=(CEIL-KNEE)/t+IN;
  if(yc<D/2)box(IN,yc,W-IN,D-yc,EL2+CEIL,EL2+CEIL+0.04,M.roofIn,g,false);
