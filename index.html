@@ -145,7 +145,7 @@ if(!window.THREE){$('#load').textContent='3D knihovnu se nepodařilo načíst. Z
 else{
 $('#load').remove();
 const stage=$('#stage');
-const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,logarithmicDepthBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;
 stage.prepend(renderer.domElement);
@@ -348,11 +348,11 @@ car(19.75,3.45,M.car1,cp);car(19.75,5.97,M.car2,cp).rotation.y=Math.PI;
  const BM=new THREE.MeshStandardMaterial({color:0xf4f3f0,roughness:0.9});
  const sh=pts=>{const s=new THREE.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(x,-(y-SB)):s.moveTo(x,-(y-SB)));return s};
  const line=(pts,m)=>SG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x,y])=>new THREE.Vector3(x,G0+0.05,y-SB))),m));
- DATA.ENV.parcels.forEach(([k,pts])=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(sh(pts)),PM[k]||PM[13]);m.rotation.x=-Math.PI/2;m.position.y=G0+(k>=14?0.03:0.012);m.receiveShadow=true;SG.add(m);line(pts,LM)});
+ DATA.ENV.parcels.forEach(([k,pts])=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(sh(pts)),PM[k]||PM[13]);m.rotation.x=-Math.PI/2;m.position.y=G0+(k>=14?0.03:0.015);m.receiveShadow=true;SG.add(m);line(pts,LM)});
  DATA.ENV.own.forEach(pts=>line(pts,LO));
  // driveways and paved yards of the neighbours (from the satellite image)
  const PVM=wuv(MS({roughness:0.92}),TX.drive,2.4);DATA.ENV.paved.forEach(pts=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(sh(pts)),PVM);m.rotation.x=-Math.PI/2;m.position.y=G0+0.035;m.receiveShadow=true;SG.add(m)});
- DATA.ENV.lawn.forEach(pts=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(sh(pts)),M.grass);m.rotation.x=-Math.PI/2;m.position.y=G0+0.02;m.receiveShadow=true;SG.add(m)});
+ DATA.ENV.lawn.forEach(pts=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(sh(pts)),M.grass);m.rotation.x=-Math.PI/2;m.position.y=G0+0.025;m.receiveShadow=true;SG.add(m)});
  // neighbouring buildings as seen on the photos (12/2026): white walls, gable roofs (dark tiles on the new bungalow, red/grey in the village), flat-roofed white cube east, grey steel hall north-west
  const mc={},MC=c=>mc[c]||(mc[c]=mat(c,{roughness:0.85,side:THREE.DoubleSide}));
  const ext=(pts,h0,h1,mat)=>{const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh(pts),{depth:h1-h0,bevelEnabled:false}),mat);m.rotation.x=-Math.PI/2;m.position.y=G0+h0;m.castShadow=true;m.receiveShadow=true;SG.add(m);return m};
