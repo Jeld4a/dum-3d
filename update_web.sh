@@ -1,6 +1,6 @@
 #!/bin/sh
 # Zkopíruje aktuální 3D model na web (bez boční lišty, název RD Ostrožská Lhota) a nahraje na GitHub Pages.
-cd "$(dirname "$0")" && cp ../3d_model/varianta2c_3D.html index.html && python3 - <<'PY'
+cd "$(dirname "$0")" && cp ../3d_model/varianta_E_3D.html index.html && python3 - <<'PY'
 import re
 p='index.html'; h=open(p,encoding='utf-8').read()
 a="@media(max-width:600px){header{padding:10px 12px}h1{font-size:19px}.seg button{padding:0 9px;font-size:14px}}\n</style>"
