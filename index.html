@@ -770,14 +770,17 @@ B(x0,y0,x1,y1,0,0.05,M.white);box(x0,y0,x0+0.01,y1,z0+0.05,z0+2.0,M.glass,g,fals
    box(x0-0.006,y0-0.003,x0,y0+0.003,z0+0.1,z0+H1-0.01,M.black,g,false);box(x0-0.006,y1-0.003,x0,y1+0.003,z0+0.1,z0+H1-0.01,M.black,g,false);
    if(o==='F'){J(0.86);J(2.0);Hh(0.8);V(y0+0.06,1.0,1.6);Hh(2.06)}else if(o==='O'){const DK=window.__dk||(window.__dk=mat(0x1b1c1e,{roughness:0.15,metalness:0.3})),ST=window.__st||(window.__st=mat(0xc8cbcd,{roughness:0.25,metalness:0.9}));J(0.45);J(0.78);J(2.12);Hh(0.71);Hh(0.38);Hh(2.18);box(x0-0.012,y0+0.02,x0,y1-0.02,z0+0.8,z0+1.4,DK,g,false);box(x0-0.014,y0+0.06,x0-0.012,y1-0.06,z0+0.86,z0+1.24,mat(0x2c2f33,{roughness:0.05,metalness:0.2}),g,false);box(x0-0.05,y0+0.08,x0-0.035,y1-0.08,z0+1.32,z0+1.34,ST,g,false);[y0+0.1,y1-0.1].forEach(y=>box(x0-0.04,y-0.006,x0-0.012,y+0.006,z0+1.326,z0+1.336,ST,g,false));box(x0-0.012,y0+0.02,x0,y1-0.02,z0+1.46,z0+1.84,DK,g,false);box(x0-0.014,y0+0.06,x0-0.012,y1-0.17,z0+1.5,z0+1.8,mat(0x2c2f33,{roughness:0.05,metalness:0.2}),g,false);box(x0-0.016,y1-0.12,x0-0.012,y1-0.05,z0+1.62,z0+1.7,M.led,g,false)}else{J(2.12);V(y1-0.06,0.9,1.5);Hh(2.18)}break}
   case'ucab':{const S=STAIR,hw=(S.x1-S.x0)/2,yt=S.y0+hw,l1=S.y1-yt,n1=Math.round(l1/0.26),n2=Math.round((S.end2-yt)/0.26),r=EL2/(n1+5+n2);
-   const hAt=y=>(y>=yt?(S.y1-y)/l1*n1*r:(n1+2.5*(yt-y)/hw)*r)-0.2,jm=window.__jm||(window.__jm=mat(0xb9bbbd,{roughness:0.6}));
-   const N=28;for(let i=0;i<N;i++){const a=y0+(y1-y0)*i/N,b=a+(y1-y0)/N,h=Math.min(hAt(a),hAt(b));if(h>0.12)B(x0,a,x1,b,0,h,M.white)}
-   box(x0,y0,x0+0.05,y1,z0,z0+0.08,M.black,g,false);
+   const hAt=y=>Math.max(0.1,(y>=yt?(S.y1-y)/l1*n1*r:(n1+2.5*(yt-y)/hw)*r)-0.17),jm=window.__jm||(window.__jm=mat(0xb9bbbd,{roughness:0.6}));
+   // jeden vestavěný blok s šikmou horní hranou těsně pod stupni (žádné „schody“)
+   {const pts=[[y0,0],[y1,0]];const ys=[y1];for(let k=1;k<=24;k++)ys.push(y1-(y1-y0)*k/24);if(yt>y0&&yt<y1)ys.push(yt);ys.sort((a,b)=>b-a);ys.forEach(y=>pts.push([y,hAt(y)]));
+    const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:x1-x0,bevelEnabled:false}),M.white);
+    m.rotation.y=-Math.PI/2;m.position.set(x1,z0,0);m.castShadow=true;m.receiveShadow=true;g.add(m)}
+   box(x0-0.002,y0,x0+0.05,y1,z0,z0+0.08,M.black,g,false);
    const n=Math.round((y1-y0)/0.55),w=(y1-y0)/n;
-   for(let i=0;i<n;i++){const a=y0+w*i,b=a+w,hd=Math.min(hAt(a),hAt(b))-0.01;
-    if(i>0){const hb=hAt(a);if(hb>0.12)box(x0-0.004,a-0.002,x0,a+0.002,z0+0.08,z0+hb,jm,g,false)}
-    if(hd<0.35)continue;box(x0-0.004,a,x0,b,z0+hd-0.002,z0+hd+0.002,jm,g,false);
-    const hy=i%2?a+0.06:b-0.06,ht=Math.min(hd-0.1,1.25);box(x0-0.028,hy-0.008,x0,hy+0.008,z0+ht-0.3,z0+ht,M.black,g,false)}
+   for(let i=0;i<n;i++){const a=y0+w*i,b=a+w;
+    if(i>0)box(x0-0.004,a-0.002,x0,a+0.002,z0+0.08,z0+hAt(a)-0.01,jm,g,false);
+    const hd=Math.min(hAt(a),hAt(b));if(hd<0.4)continue;
+    const hy=i%2?a+0.06:b-0.06,ht=Math.min(hAt(hy)-0.12,1.25);box(x0-0.028,hy-0.008,x0,hy+0.008,z0+Math.max(0.15,ht-0.3),z0+ht,M.black,g,false)}
    break}
   case'bench2':{B(x0,y0,x0+0.03,y1,0.06,0.42,M.white);B(x1-0.03,y0,x1,y1,0.06,0.42,M.white);B(x0,y0,x1,y0+0.03,0.06,0.42,M.white);B(x0,y0,x1,y1,0.06,0.08,M.white);B(x0+0.02,y0+0.02,x1-0.02,y1,0.2,0.22,M.oak,false);box(x0+0.03,y0,x1-0.03,y0+0.3,z0,z0+0.06,M.black,g,false);
    [[x0+0.08,M.black],[x0+0.25,M.terra],[x1-0.3,M.dark]].forEach(([px,mm])=>{B(px,y0+0.1,px+0.11,y0+0.36,0.22,0.3,mm);B(px+0.12,y0+0.1,px+0.23,y0+0.36,0.22,0.3,mm)});
