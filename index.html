@@ -762,7 +762,7 @@ B(x0,y0,x1,y1,0,0.05,M.white);box(x0,y0,x0+0.01,y1,z0+0.05,z0+2.0,M.glass,g,fals
    [0.4,0.62,0.84,1.06,1.28,1.5].forEach(z=>box(6.91,1.02,6.95,1.36,z0+z,z0+z+0.03,M.black,g,false));[1.02,1.33].forEach(y=>box(6.91,y,6.95,y+0.03,z0+0.38,z0+1.55,M.black,g,false));B(6.87,1.08,6.91,1.3,0.9,1.3,M.linen);
    // úložná skříňka pod točenými stupni
    B(5.07,0.5,5.95,1.42,0.1,1.1,M.oak);box(5.95,0.95,5.954,0.97,z0+0.15,z0+1.05,M.frame,g,false);
-   [[6.5,1.2],[6.5,2.5],[5.5,1.85]].forEach(([px,py])=>cyl(px,py,0.045,H1-0.01,H1,M.led));
+   [[6.5,1.2],[6.5,2.5]].forEach(([px,py])=>cyl(px,py,0.045,H1-0.01,H1,M.led));
    break}
   case'kcol':{B(x0,y0,x1,y1,0.1,H1-0.01,M.white);box(x0+0.04,y0,x0+0.05,y1,z0,z0+0.1,M.black,g,false);
    const J=z=>box(x0-0.006,y0+0.005,x0,y1-0.005,z0+z-0.003,z0+z+0.003,M.black,g,false),V=(y,a,b)=>box(x0-0.03,y-0.01,x0,y+0.01,z0+a,z0+b,M.black,g,false),Hh=(z)=>box(x0-0.03,y0+0.12,x0,y1-0.12,z0+z-0.01,z0+z+0.01,M.black,g,false);
