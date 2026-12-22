@@ -835,7 +835,7 @@ B(x0,y0,x1,y1,0,0.05,M.white);box(x0,y0,x0+0.01,y1,z0+0.05,z0+2.0,M.glass,g,fals
    box(x0+0.12,y0+0.02,x0+0.14,y1-0.02,z0+0.75,z0+0.765,M.black,g,false);
    box(x0,y0+0.02,x0+0.015,y1-0.02,z0+1.05,z0+1.85,M.led,g,false);box(x0+0.012,y0+0.04,x0+0.025,y1-0.04,z0+1.07,z0+1.83,M.mirror,g,false);break}
   case'walkin':{const T=M.wtile2||M.tile,gx=x0+0.01;B(x0,y0,x1,y1,0,0.03,M.white);
-   box(x1-0.015,y0,x1,y1,z0,z0+2.6,T,g,false);box(x0,y1-0.015,x1,y1,z0,z0+2.6,T,g,false);
+   B(x1-0.015,y0,x1,y1,0,2.6,T,false);B(x0,y1-0.015,x1,y1,0,2.6,T,false);
    box(x0+0.08,y0+0.12,x1-0.08,y0+0.14,z0+0.031,z0+0.034,M.black,g,false);
    // posuvné dveře: pevný díl u nadezdívky + posuvné křídlo (pootevřené), kolejnice nahoře; výška sleduje šikminu
    B(gx-0.005,y0+0.02,gx+0.005,y0+0.9,0.03,2.0,M.glass);B(gx-0.035,y0+0.55,gx-0.025,y1-0.6,0.03,2.0,M.glass);
